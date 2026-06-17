@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCashier Pro - Premium POS System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a, #020617);
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center border-b border-slate-800">
+        <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-vault text-xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-wide bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">SmartCashier <span class="text-indigo-400 font-light">Pro</span></h1>
+                <p class="text-xs text-indigo-300/60 font-medium">Sistem Kasir Pintar & Modern</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div id="clock" class="text-sm font-medium tracking-wider text-slate-400 bg-slate-900/50 px-3 py-1.5 rounded-lg border border-slate-800">00:00:00</div>
+            <div class="h-8 w-8 rounded-full bg-slate-800 border border-indigo-500/30 flex items-center justify-center">
+                <i class="fa-solid fa-user text-xs text-indigo-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1600px] w-full mx-auto">
+        
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            <div class="glass rounded-3xl p-5 flex flex-col gap-4 relative overflow-hidden group shadow-2xl">
+                <div class="absolute -right-12 -top-12 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h2 class="font-semibold text-sm tracking-wide text-slate-300 uppercase">Live Barcode Scanner</h2>
+                    </div>
+                    <button id="btn-toggle-scan" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl transition-all duration-300 active:scale-95 shadow-md shadow-indigo-600/20">
+                        <i class="fa-solid fa-camera mr-1.5"></i> Mulai Scan
+                    </button>
+                </div>
+
+                <div class="relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex flex-col items-center justify-center text-center p-4">
+                    <div class="absolute inset-0 border-2 border-transparent pointer-events-none z-10">
+                        <div class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-indigo-500"></div>
+                        <div class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-indigo-500"></div>
+                        <div class="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-indigo-500"></div>
+                        <div class="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-indigo-500"></div>
+                    </div>
+                    
+                    <div id="laser" class="absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-500 to-transparent top-0 opacity-0 pointer-events-none z-10"></div>
+
+                    <div id="reader" class="w-full h-full object-cover"></div>
+
+                    <div id="scanner-placeholder" class="absolute flex flex-col items-center gap-3 text-slate-500 transition-all duration-300">
+                        <div class="h-14 w-14 rounded-2xl bg-slate-900 flex items-center justify-center border border-slate-800">
+                            <i class="fa-solid fa-qrcode text-2xl text-slate-400"></i>
+                        </div>
+                        <p class="text-xs font-medium max-w-[200px]">Klik tombol "Mulai Scan" untuk mengaktifkan kamera belakang</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-3xl p-6 flex-1 flex flex-col justify-between relative overflow-hidden min-h-[220px]">
+                <div class="absolute -left-12 -bottom-12 w-32 h-32 bg-violet-500/10 rounded-full blur-2xl"></div>
+                
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-indigo-400"></i> Hasil Deteksi Terakhir
+                    </h3>
+                    <div id="scan-result-empty" class="text-slate-500 text-sm py-6 text-center italic">
+                        Belum ada barang yang di-scan.
+                    </div>
+                    <div id="scan-result-content" class="hidden animate-[fadeIn_0.3s_ease-out] flex items-start gap-4">
+                        <div class="p-3.5 bg-gradient-to-br from-indigo-500/20 to-violet-500/20 rounded-2xl border border-indigo-500/20 text-indigo-400">
+                            <i class="fa-solid fa-box text-2xl"></i>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <span id="res-barcode" class="text-[10px] font-mono bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700/50">899123456789</span>
+                            <h4 id="res-nama" class="text-lg font-bold text-white tracking-tight">Nama Barang Premium</h4>
+                            <p id="res-harga" class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800/60 pt-4 mt-4 flex items-center justify-between text-xs text-slate-400 font-medium">
+                    <span>Metode: <strong class="text-indigo-400">Auto-Kamera</strong></span>
+                    <span>Status: <strong class="text-emerald-400">Siap</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-7 flex flex-col glass rounded-3xl overflow-hidden shadow-2xl border border-slate-800/80">
+            <div class="p-5 border-b border-slate-800/80 flex justify-between items-center bg-slate-900/40">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-shopping-bag text-indigo-400 text-lg"></i>
+                    <h3 class="font-bold text-base text-slate-200">Daftar Belanja</h3>
+                </div>
+                <button id="btn-clear" class="text-xs text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 px-3 py-1.5 rounded-xl transition-all active:scale-95">
+                    Hapus Semua
+                </button>
+            </div>
+
+            <div id="cart-list" class="flex-1 overflow-y-auto p-5 space-y-3 max-h-[380px] min-h-[300px]">
+                <div id="cart-empty" class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-12 gap-3">
+                    <i class="fa-solid fa-basket-shopping text-4xl text-slate-700"></i>
+                    <p class="text-sm max-w-xs">Keranjang masih kosong. Mulailah men-scan barcode barang di sebelah kiri.</p>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-800/80 bg-slate-900/60 space-y-4">
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm text-slate-400">
+                        <span>Subtotal Item</span>
+                        <span id="summary-subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-slate-400">
+                        <span>Pajak (PPN 11%)</span>
+                        <span id="summary-tax">Rp 0</span>
+                    </div>
+                    <hr class="border-slate-800">
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-base font-semibold text-slate-200">Total Akhir</span>
+                        <span id="summary-total" class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Rp 0</span>
+                    </div>
+                </div>
+
+                <button id="btn-checkout" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-4 rounded-2xl shadow-xl shadow-indigo-600/20 transition-all duration-300 hover:shadow-indigo-600/30 active:scale-[0.99] flex items-center justify-center gap-2 text-base">
+                    <i class="fa-solid fa-credit-card"></i> Selesaikan Transaksi / Bayar
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="fixed bottom-6 right-6 glass border-l-4 border-l-emerald-500 px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 translate-y-24 opacity-0 transition-all duration-500 z-50 max-w-sm pointer-events-none">
+        <div class="h-8 w-8 bg-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            <h5 class="text-xs font-bold text-white uppercase tracking-wider">Berhasil</h5>
+            <p id="toast-msg" class="text-xs text-slate-400 mt-0.5">Barang ditambahkan ke daftar.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+  </html>
